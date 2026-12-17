@@ -1,0 +1,83 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; color: #0f172a; background: #e7eef2; }
+html, body, .app-shell { width: 100%; height: 100%; height: 100dvh; margin: 0; overflow: hidden; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+#map { width: 100%; height: 100%; background: #e7eef2; z-index: 0; }
+.leaflet-container { font: inherit; }
+.leaflet-container img { max-width: none !important; max-height: none !important; }
+.top-card { position: absolute; z-index: 500; top: 14px; left: 14px; width: min(390px, calc(100vw - 28px)); padding: 15px; border-radius: 18px; background: rgb(255 255 255 / 96%); box-shadow: 0 8px 30px rgb(15 23 42 / 17%); backdrop-filter: blur(10px); }
+.title-row, .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.eyebrow { margin: 0 0 3px; color: #047857; font-size: 12px; font-weight: 700; }
+h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+h2 { margin: 0; font-size: 20px; }
+.report-count { flex: none; padding: 5px 10px; border-radius: 30px; background: #0f172a; color: white; font-size: 12px; font-weight: 600; }
+.description { margin: 7px 0 0; color: #475569; font-size: 13px; line-height: 1.55; }
+.safety-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 10px; line-height: 1.45; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 0; padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 20px; background: #f1f5f9; color: #334155; font-size: 11px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.toolbar { display: flex; gap: 7px; margin-top: 12px; }
+.pill { border: 0; border-radius: 22px; padding: 7px 12px; background: #f1f5f9; color: #334155; font-size: 12px; }
+.pill-green { background: #ecfdf5; color: #065f46; font-weight: 600; }
+.floating-panel { position: absolute; z-index: 600; top: 250px; left: 14px; width: min(355px, calc(100vw - 28px)); max-height: 55dvh; overflow-y: auto; padding: 15px; border-radius: 18px; background: white; box-shadow: 0 12px 36px rgb(15 23 42 / 20%); }
+.panel-heading { align-items: center; margin-bottom: 14px; }
+.notice-item { margin-top: 8px; padding: 11px; border-radius: 12px; background: #ecfdf5; color: #1e293b; font-size: 13px; line-height: 1.5; }
+.notice-item.read { background: #f8fafc; color: #64748b; }
+.notice-date { margin-top: 4px; color: #94a3b8; font-size: 11px; }
+.text-button { flex: none; border: 0; border-radius: 20px; padding: 7px 9px; background: transparent; color: #64748b; font-size: 13px; }
+.text-button:hover { background: #f1f5f9; }
+.small-link { margin-top: 10px; border: 0; padding: 4px 0; background: transparent; color: #047857; font-size: 12px; text-decoration: underline; }
+.database-link { display: block; margin-top: 12px; padding: 11px; border-radius: 10px; background: #ecfdf5; color: #065f46; font-size: 13px; font-weight: 700; text-decoration: none; }
+.overlay { position: fixed; z-index: 2000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgb(2 6 23 / 48%); }
+.overlay.hidden, .hidden { display: none !important; }
+.overlay-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.dialog { position: relative; z-index: 1; width: min(100%, 500px); max-height: min(92dvh, 760px); overflow-y: auto; padding: 22px; border-radius: 24px; background: white; box-shadow: 0 25px 70px rgb(2 6 23 / 30%); }
+.coordinates { margin: 4px 0 0; color: #64748b; font-size: 11px; }
+fieldset { margin: 18px 0 0; padding: 0; border: 0; }
+legend, .report-dialog > label, .login-form label { display: block; margin: 15px 0 7px; color: #334155; font-size: 13px; font-weight: 600; }
+.danger-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.danger-option { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; color: #334155; font-size: 13px; }
+.danger-option.selected { border-color: transparent; color: white; }
+.danger-option input { position: absolute; opacity: 0; }
+.danger-option:focus-within { outline: 2px solid #059669; }
+.danger-short { display: inline-grid; width: 23px; height: 23px; flex: none; place-items: center; border-radius: 50%; color: white; font-size: 11px; font-weight: 700; }
+.report-dialog input, .report-dialog textarea, .login-form input, .edit-title, .edit-memo { width: 100%; border: 1px solid #cbd5e1; border-radius: 11px; padding: 11px 12px; outline: none; background: #f8fafc; color: #0f172a; font-size: 15px; }
+.login-form select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+.feedback-form { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+.feedback-form input { width: 100%; padding: 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; }
+.feedback-form button { margin-top: 5px; border: 0; padding: 6px 8px; border-radius: 7px; background: #ecfdf5; color: #065f46; font-size: 11px; }
+.progress-badge { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 10px; background: #eff6ff; color: #1d4ed8; font-size: 10px; }
+.report-dialog textarea, .edit-memo { resize: vertical; }
+input:focus, textarea:focus { border-color: #059669; box-shadow: 0 0 0 2px rgb(5 150 105 / 17%); }
+.primary-button { width: 100%; margin-top: 17px; padding: 12px; border: 0; border-radius: 12px; background: #047857; color: white; font-weight: 700; }
+.primary-button:disabled { opacity: .55; cursor: wait; }
+.error-message { min-height: 0; margin: 0; color: #b91c1c; font-size: 13px; }
+.error-message:not(:empty) { margin-top: 10px; }
+.admin-dialog { width: min(100%, 720px); }
+.admin-reports { display: grid; gap: 10px; }
+.admin-card { padding: 14px; border: 1px solid #e2e8f0; border-radius: 15px; }
+.admin-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: #64748b; font-size: 11px; }
+.edit-label { display: block; margin-top: 10px; color: #64748b; font-size: 11px; }
+.edit-title, .edit-memo { display: block; margin-top: 5px; padding: 9px; font-size: 13px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.admin-actions button { border: 0; border-radius: 9px; padding: 9px 11px; font-size: 12px; font-weight: 600; }
+.admin-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.admin-fields select { display: block; width: 100%; margin-top: 5px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; color: #0f172a; font-size: 12px; }
+.publish-button { background: #047857; color: white; }
+.reject-button { background: #f1f5f9; color: #334155; }
+.empty-state { color: #64748b; font-size: 13px; }
+.park-marker { border: 0; background: transparent; }
+.park-pin { position: relative; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; border: 2px solid white; border-radius: 50%; color: white; font-size: 13px; font-weight: 700; box-shadow: 0 8px 18px rgb(15 23 42 / 28%); }
+.park-pin::after { position: absolute; bottom: -6px; left: 50%; width: 10px; height: 10px; border-right: 2px solid white; border-bottom: 2px solid white; background: inherit; content: ""; transform: translateX(-50%) rotate(45deg); }
+.popup-kind { margin: 0; font-size: 11px; font-weight: 700; }
+.popup-title { margin: 3px 0 0; color: #0f172a; font-size: 15px; font-weight: 700; }
+.popup-memo { margin: 6px 0 0; color: #334155; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.popup-date { margin: 8px 0 0; color: #64748b; font-size: 10px; }
+@media (max-width: 600px) {
+  .top-card { top: 10px; left: 10px; width: min(370px, calc(100vw - 20px)); padding: 13px; }
+  .floating-panel { top: 245px; left: 10px; width: min(355px, calc(100vw - 20px)); }
+  .overlay { align-items: flex-end; padding: 0; }
+  .dialog { width: 100%; max-height: 92dvh; padding: 19px 17px max(20px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; }
+  .dialog-grip { width: 40px; height: 5px; margin: -7px auto 14px; border-radius: 5px; background: #e2e8f0; }
+}

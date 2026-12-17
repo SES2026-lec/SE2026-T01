@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e7eef2">
+  <title>公園の危険情報</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <div id="map" aria-label="八王子市周辺の地図"></div>
+    <header class="top-card">
+      <div class="title-row">
+        <div><p class="eyebrow">八王子市周辺</p><h1>公園の危険情報</h1></div>
+        <span class="report-count"><span id="report-count">0</span>件</span>
+      </div>
+      <p class="description">地図をタップして危険情報を投稿できます。確認済みの情報を共有しています。</p>
+      <ul class="legend" id="legend"></ul>
+      <div class="toolbar">
+        <button id="notices-button" class="pill pill-green" type="button">お知らせ</button>
+        <button id="admin-button" class="pill" type="button">管理者</button>
+      </div>
+      <p class="safety-note">投稿情報は地域からの参考情報です。緊急時は警察・消防へ直接連絡してください。</p>
+    </header>
+
+    <section id="notice-panel" class="floating-panel notice-panel hidden" aria-label="お知らせ">
+      <div class="panel-heading"><h2>投稿のお知らせ</h2><button class="text-button" data-close="notice-panel" type="button">閉じる</button></div>
+      <div id="notice-list"></div>
+    </section>
+
+    <div id="report-overlay" class="overlay hidden">
+      <button class="overlay-backdrop" data-close="report-overlay" aria-label="閉じる" type="button"></button>
+      <form id="report-form" class="dialog report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-heading">
+        <div class="dialog-grip"></div>
+        <div class="panel-heading"><div><p class="eyebrow">危険情報を投稿</p><h2 id="report-heading">この場所の危険</h2><p id="coordinates" class="coordinates"></p></div><button class="text-button" data-close="report-overlay" type="button">閉じる</button></div>
+        <fieldset><legend>危険の種類</legend><div id="danger-options" class="danger-options"></div></fieldset>
+        <label for="report-title">タイトル</label>
+        <input id="report-title" name="title" maxlength="60" required placeholder="例: ブランコの鎖が外れている">
+        <label for="report-memo">詳細メモ</label>
+        <textarea id="report-memo" name="memo" maxlength="400" rows="4" placeholder="見つけた状況や、気をつけたいことを書いてください"></textarea>
+        <p id="report-error" class="error-message" role="alert"></p>
+        <button id="submit-report" class="primary-button" type="submit">この場所に投稿する</button>
+      </form>
+    </div>
+
+    <div id="admin-overlay" class="overlay hidden">
+      <button class="overlay-backdrop" data-close="admin-overlay" aria-label="閉じる" type="button"></button>
+      <section class="dialog admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-heading">
+        <div class="panel-heading"><div><p class="eyebrow">投稿の確認・修正</p><h2 id="admin-heading">管理者</h2></div><button class="text-button" data-close="admin-overlay" type="button">閉じる</button></div>
+        <p id="admin-error" class="error-message" role="alert"></p>
+        <form id="login-form" class="login-form">
+          <label for="admin-password">管理者パスワード</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required>
+          <label for="admin-role">ログイン区分</label>
+          <select id="admin-role"><option value="municipal">市役所・運営</option><option value="police">警察・交番</option></select>
+          <button class="primary-button" type="submit">ログイン</button>
+        </form>
+        <div id="admin-reports" class="admin-reports hidden"></div>
+        <a id="database-link" class="database-link hidden" href="/admin/database">データベース管理画面を開く →</a>
+        <button id="admin-logout" class="small-link hidden" type="button">ログアウト</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
