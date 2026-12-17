@@ -1,0 +1,127 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "3cc11d24.ff01a2",
+        "type": "comment",
+        "z": "f6f2187d.f17ca8",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "934f27ac985269cd",
+        "type": "http in",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "url": "/notify",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "b6eeecae1bbf659f",
+                "f27de096f85e94ec",
+                "563abfe347a61118"
+            ]
+        ]
+    },
+    {
+        "id": "b6eeecae1bbf659f",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 360,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "f27de096f85e94ec",
+        "type": "http response",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 350,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "35db6b179174b068",
+        "type": "http request",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 530,
+        "y": 520,
+        "wires": [
+            [
+                "54a8ce49da369738"
+            ]
+        ]
+    },
+    {
+        "id": "563abfe347a61118",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 1",
+        "func": "const d = msg.payload || {};\n\n// 種類ごとの見出しと色\nconst types = {\n  approved:   { title: \"✅ あなたの投稿が公開されました\",     color: 0x2ECC71 }, // 緑\n  rejected:   { title: \"❌ あなたの投稿は公開されませんでした\", color: 0x95A5A6 }, // 灰\n  improved:   { title: \"🛠 危険箇所の改善が完了しました\",       color: 0x3498DB }, // 青\n  new_danger: { title: \"⚠ 新しい危険情報があります\",           color: 0xE74C3C }  // 赤\n};\nconst t = types[d.type];\n\n// 種類が正しくないときは送らない\nif (!t) {\n  node.warn(\"不明な type です: \" + d.type);\n  return null;\n}\n\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = {\n  username: \"公園見守り通知\",\n  embeds: [{\n    title: t.title,\n    color: t.color,\n    fields: [\n      { name: \"場所\", value: d.park || \"不明\", inline: true }\n    ],\n    description: d.message || \"\",\n    timestamp: new Date().toISOString()\n  }]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 520,
+        "wires": [
+            [
+                "35db6b179174b068"
+            ]
+        ]
+    },
+    {
+        "id": "54a8ce49da369738",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 520,
+        "wires": []
+    }
+]
