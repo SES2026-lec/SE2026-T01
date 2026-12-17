@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f6f1">
+    <title>危険情報を投稿 | 芹が谷公園</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+  </head>
+  <body class="post-page">
+    <div class="post-shell">
+      <header class="post-header">
+        <a class="brand" href="{{ url_for('index') }}">
+          <span class="brand-mark" aria-hidden="true">芹</span>
+          <span>
+            <span class="brand-title">芹が谷公園</span>
+            <span class="brand-subtitle">安全情報共有</span>
+          </span>
+        </a>
+        <a class="back-link" href="{{ url_for('index') }}">ホームへ戻る</a>
+      </header>
+
+      <main>
+        <section class="post-intro">
+          <p class="home-eyebrow">みんなで見守る公園の安全</p>
+          <h1>危険情報を投稿</h1>
+          <p>気になる場所や状況を共有してください。</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="messages post-messages" role="alert" aria-live="assertive">
+              {% for category, message in messages %}
+                <p class="message message-{{ category }}">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form class="post-form" method="post" enctype="multipart/form-data">
+          <section class="post-field">
+            <label class="field-label" for="photo">写真 <span class="optional-label">任意</span></label>
+            <div id="photo-upload-box" class="photo-upload-box">
+              <label class="photo-picker" for="photo">
+                <span class="photo-picker-icon" aria-hidden="true">＋</span>
+                <span id="photo-prompt">写真を選択</span>
+                <span class="photo-help">PNG / JPG / GIF / WEBP</span>
+              </label>
+              <input
+                id="photo"
+                class="visually-hidden"
+                name="photo"
+                type="file"
+                accept="image/*"
+                aria-describedby="photo-help"
+              >
+              <span id="photo-help" class="visually-hidden">PNG、JPG、GIF、WEBP形式の画像を選択できます。</span>
+              <img id="photo-preview" class="photo-preview" alt="選択した写真のプレビュー" hidden>
+              <button
+                id="remove-photo"
+                class="photo-remove-button"
+                type="button"
+                hidden
+              >写真を削除</button>
+            </div>
+          </section>
+
+          <section class="post-field">
+            <label class="field-label" for="area">園内エリア <span class="required-label">必須</span></label>
+            <select id="area" name="area" required>
+              <option value="">エリアを選択してください</option>
+              {% for area in areas %}
+                <option value="{{ area }}"{% if selected_area == area %} selected{% endif %}>{{ area }}</option>
+              {% endfor %}
+            </select>
+          </section>
+
+          <section class="post-field">
+            <div class="field-label-row">
+              <span class="field-label" id="location-label">場所を地図で指定</span>
+              <span class="optional-label">任意</span>
+            </div>
+            <p class="field-help">地図をタップするとピンを置けます。</p>
+            <div
+              id="post-map"
+              class="post-map"
+              role="region"
+              aria-labelledby="location-label"
+            >
+              <p class="map-fallback">地図を読み込んでいます…</p>
+            </div>
+            <p id="selected-location" class="selected-location" aria-live="polite">
+              地図上の位置は未選択です。
+            </p>
+            <input id="lat" name="lat" type="hidden" value="{{ selected_lat }}">
+            <input id="lng" name="lng" type="hidden" value="{{ selected_lng }}">
+          </section>
+
+          <section class="post-field">
+            <label class="field-label" for="description">危険な内容 <span class="required-label">必須</span></label>
+            <textarea
+              id="description"
+              name="description"
+              rows="5"
+              placeholder="どのような危険があるか入力してください"
+              required
+            >{{ description }}</textarea>
+          </section>
+
+          <button class="new-report-button post-submit" type="submit">投稿を送信する</button>
+          <a class="post-cancel" href="{{ url_for('index') }}">キャンセルしてホームへ戻る</a>
+        </form>
+      </main>
+      <footer class="home-footer">投稿は「運営の確認待ち」として登録されます。</footer>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const photoInput = document.getElementById("photo");
+      const photoUploadBox = document.getElementById("photo-upload-box");
+      const photoPreview = document.getElementById("photo-preview");
+      const photoPrompt = document.getElementById("photo-prompt");
+      const photoRemoveButton = document.getElementById("remove-photo");
+      let previewUrl = null;
+
+      const clearPhoto = () => {
+        photoInput.value = "";
+        photoPrompt.textContent = "写真を選択";
+        photoPreview.hidden = true;
+        photoPreview.removeAttribute("src");
+        photoRemoveButton.hidden = true;
+        photoUploadBox.classList.remove("has-preview");
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+      };
+
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files[0];
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+        photoPreview.hidden = true;
+        photoPreview.removeAttribute("src");
+
+        if (!file) {
+          photoPrompt.textContent = "写真を選択";
+          photoRemoveButton.hidden = true;
+          photoUploadBox.classList.remove("has-preview");
+          return;
+        }
+
+        const isSupportedImage = /\.(png|jpe?g|gif|webp)$/i.test(file.name);
+        photoUploadBox.classList.toggle("has-preview", isSupportedImage);
+        photoRemoveButton.hidden = !isSupportedImage;
+        photoPrompt.textContent = file.name;
+        if (isSupportedImage) {
+          previewUrl = URL.createObjectURL(file);
+          photoPreview.src = previewUrl;
+          photoPreview.hidden = false;
+        }
+      });
+
+      photoRemoveButton.addEventListener("click", clearPhoto);
+
+      const mapElement = document.getElementById("post-map");
+      if (window.L) {
+        mapElement.replaceChildren();
+        const map = L.map(mapElement, { scrollWheelZoom: false }).setView(
+          [35.5476, 139.4488],
+          16
+        );
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+
+        const latitudeInput = document.getElementById("lat");
+        const longitudeInput = document.getElementById("lng");
+        const locationLabel = document.getElementById("selected-location");
+        let marker = null;
+
+        const setLocation = (latitude, longitude) => {
+          latitudeInput.value = latitude.toFixed(6);
+          longitudeInput.value = longitude.toFixed(6);
+          locationLabel.textContent =
+            `選択した位置：${latitudeInput.value}, ${longitudeInput.value}`;
+          if (marker) {
+            marker.setLatLng([latitude, longitude]);
+          } else {
+            marker = L.marker([latitude, longitude]).addTo(map);
+          }
+        };
+
+        const initialLatitude = Number({{ selected_lat|tojson }});
+        const initialLongitude = Number({{ selected_lng|tojson }});
+        if (
+          latitudeInput.value &&
+          longitudeInput.value &&
+          Number.isFinite(initialLatitude) &&
+          Number.isFinite(initialLongitude) &&
+          Math.abs(initialLatitude) <= 90 &&
+          Math.abs(initialLongitude) <= 180
+        ) {
+          setLocation(initialLatitude, initialLongitude);
+          map.setView([initialLatitude, initialLongitude], 17);
+        }
+
+        map.on("click", (event) => {
+          setLocation(event.latlng.lat, event.latlng.lng);
+        });
+      } else {
+        mapElement.querySelector(".map-fallback").textContent =
+          "地図を読み込めませんでした。インターネット接続をご確認ください。";
+      }
+    </script>
+  </body>
+</html>

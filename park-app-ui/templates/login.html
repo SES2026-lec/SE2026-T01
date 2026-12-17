@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ログイン | 芹が谷公園 安全情報</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body class="auth-page">
+    <main class="auth-card">
+      <header class="auth-header">
+        <p class="eyebrow">芹が谷公園</p>
+        <h1>安全情報を共有しよう</h1>
+        <p class="intro">公園を安心して利用するための情報共有アプリです。</p>
+      </header>
+
+      <nav class="auth-tabs" aria-label="アカウント">
+        <a
+          href="{{ url_for('login') }}"
+          class="auth-tab{% if mode == 'login' %} is-active{% endif %}"
+          {% if mode == 'login' %}aria-current="page"{% endif %}
+        >ログイン</a>
+        <a
+          href="{{ url_for('register') }}"
+          class="auth-tab{% if mode == 'register' %} is-active{% endif %}"
+          {% if mode == 'register' %}aria-current="page"{% endif %}
+        >新規登録</a>
+      </nav>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if mode == 'register' %}
+        <form class="auth-form" method="post" action="{{ url_for('register') }}">
+          <h2>新規登録</h2>
+          <label for="register-email">メールアドレス</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required>
+
+          <label for="register-password">パスワード</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" required>
+
+          <button class="primary-button" type="submit">アカウントを作成</button>
+        </form>
+      {% else %}
+        <form class="auth-form" method="post" action="{{ url_for('login') }}">
+          <h2>ログイン</h2>
+          <label for="login-email">メールアドレス</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required>
+
+          <label for="login-password">パスワード</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+
+          <button class="primary-button" type="submit">ログイン</button>
+        </form>
+      {% endif %}
+    </main>
+  </body>
+</html>
