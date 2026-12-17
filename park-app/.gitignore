@@ -36,6 +36,7 @@ yarn-error.log*
 /data/
 /.venv/
 /__pycache__/
+/.pytest_cache/
 
 # vercel
 .vercel
