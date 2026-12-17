@@ -5,9 +5,11 @@
   let table = "reports";
   let page = 1;
   let searchTimer;
+  const parkId = new URLSearchParams(location.search).get("park") || "serigaya";
+  $("#db-park-select").value = parkId;
 
   async function loadSummary() {
-    const response = await fetch("/api/admin/database/summary");
+    const response = await fetch(`/api/admin/database/summary?parkId=${encodeURIComponent(parkId)}`);
     if (response.status === 401) { location.href = "/"; return; }
     const data = await response.json();
     const cards = [
@@ -30,7 +32,7 @@
 
   async function loadRecords() {
     $("#db-error").textContent = "";
-    const params = new URLSearchParams({ table, page: String(page), q: $("#search").value });
+    const params = new URLSearchParams({ table, page: String(page), q: $("#search").value, parkId });
     if (table === "reports") params.set("status", $("#status-filter").value);
     const response = await fetch(`/api/admin/database/records?${params}`);
     const data = await response.json();
@@ -61,5 +63,17 @@
   $("#status-filter").addEventListener("change", () => { page = 1; loadRecords(); });
   $("#previous-page").addEventListener("click", () => { page = Math.max(1, page - 1); loadRecords(); });
   $("#next-page").addEventListener("click", () => { page += 1; loadRecords(); });
+  $("#db-park-select").addEventListener("change", () => { const params = new URLSearchParams(location.search); params.set("park", $("#db-park-select").value); location.search = params.toString(); });
+  $("#csv-link").href = `/api/admin/database/export.csv?parkId=${encodeURIComponent(parkId)}`;
+  $("#add-park-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    body.lat = Number(body.lat); body.lng = Number(body.lng);
+    const response = await fetch("/api/admin/parks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const result = await response.json();
+    if (!response.ok) { $("#add-park-error").textContent = result.error || "追加できませんでした。"; return; }
+    const url = new URL(location.href); url.searchParams.set("park", result.park.id); location.href = url.toString();
+  });
   Promise.all([loadSummary(), loadRecords()]);
 })();

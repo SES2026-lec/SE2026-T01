@@ -8,7 +8,13 @@
     { id: "other", label: "その他", short: "他", color: "#334155" },
   ];
   const kindById = Object.fromEntries(kinds.map((item) => [item.id, item]));
-  const map = L.map("map", { zoomControl: false }).setView([35.6558, 139.3239], 15);
+  const params = new URLSearchParams(window.location.search);
+  const parkSelect = document.querySelector("#park-select");
+  const requestedPark = params.get("park") || "serigaya";
+  parkSelect.value = [...parkSelect.options].some((option) => option.value === requestedPark) ? requestedPark : "serigaya";
+  let parkId = parkSelect.value;
+  const initialPark = parkSelect.selectedOptions[0];
+  const map = L.map("map", { zoomControl: false }).setView([Number(initialPark.dataset.lat), Number(initialPark.dataset.lng)], Number(initialPark.dataset.zoom));
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -80,8 +86,8 @@
   async function refresh() {
     try {
       const [reportResponse, noticeResponse] = await Promise.all([
-        fetch("/api/reports", { cache: "no-store" }),
-        fetch(`/api/notifications?authorId=${encodeURIComponent(authorId)}`, { cache: "no-store" }),
+        fetch(`/api/reports?parkId=${encodeURIComponent(parkId)}`, { cache: "no-store" }),
+        fetch(`/api/notifications?authorId=${encodeURIComponent(authorId)}&parkId=${encodeURIComponent(parkId)}`, { cache: "no-store" }),
       ]);
       const reportData = await reportResponse.json();
       const noticeData = await noticeResponse.json();
@@ -103,7 +109,7 @@
       : '<p class="empty-state">まだお知らせはありません。</p>';
     if (unread) list.insertAdjacentHTML("beforeend", '<button class="small-link" id="mark-read" type="button">すべて既読にする</button>');
     $("#mark-read")?.addEventListener("click", async () => {
-      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ authorId }) });
+      await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ authorId, parkId }) });
       notices = notices.map((notice) => ({ ...notice, readAt: notice.readAt || new Date().toISOString() }));
       renderNotices();
     });
@@ -136,6 +142,7 @@
       title: $("#report-title").value.trim(),
       memo: $("#report-memo").value.trim(),
       authorId,
+      parkId,
     };
     try {
       const response = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -153,7 +160,7 @@
   });
 
   async function loadAdminReports() {
-    const response = await fetch("/api/reports", { cache: "no-store" });
+    const response = await fetch(`/api/reports?parkId=${encodeURIComponent(parkId)}`, { cache: "no-store" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "投稿一覧を読み込めませんでした。");
     reports = data.reports || [];
@@ -166,7 +173,7 @@
       return `<article class="admin-card" data-report="${escapeHtml(report.id)}"><div class="admin-meta"><span>${status}</span><span>${formatDate(report.createdAt)}</span></div><label class="edit-label">タイトル<input class="edit-title" maxlength="60" value="${escapeHtml(report.title)}"></label><label class="edit-label">メモ<textarea class="edit-memo" maxlength="400" rows="2">${escapeHtml(report.memo)}</textarea></label><div class="admin-fields"><label class="edit-label">優先度<select class="edit-priority"><option value="low" ${report.priority === "low" ? "selected" : ""}>通常</option><option value="medium" ${report.priority === "medium" ? "selected" : ""}>注意</option><option value="high" ${report.priority === "high" ? "selected" : ""}>優先確認</option></select></label><label class="edit-label">改善状況<select class="edit-progress"><option value="reported" ${report.progress === "reported" ? "selected" : ""}>確認中</option><option value="planned" ${report.progress === "planned" ? "selected" : ""}>改善予定</option><option value="in_progress" ${report.progress === "in_progress" ? "selected" : ""}>対応中</option><option value="resolved" ${report.progress === "resolved" ? "selected" : ""}>改善済み</option></select></label></div><div class="admin-actions"><button class="publish-button" data-status="published" type="button">修正・状況を保存して公開</button>${report.status !== "rejected" ? '<button class="reject-button" data-status="rejected" type="button">差し戻す</button>' : ""}</div></article>`;
     }).join("") : '<p class="empty-state">投稿はまだありません。</p>';
     if (currentRole === "municipal") {
-      const response = await fetch("/api/feedback");
+      const response = await fetch(`/api/feedback?parkId=${encodeURIComponent(parkId)}`);
       if (response.ok) {
         const data = await response.json();
         panel.insertAdjacentHTML("beforeend", `<h3>利用者の声</h3>${data.feedback.length ? data.feedback.map((item) => `<article class="notice-item"><b>${escapeHtml(item.title)}</b><br>${escapeHtml(item.message)}<div class="notice-date">${formatDate(item.createdAt)}</div></article>`).join("") : '<p class="empty-state">フィードバックはまだありません。</p>'}`);
@@ -206,6 +213,7 @@
     $("#admin-logout").classList.toggle("hidden", !isAdmin);
     $("#database-link").classList.toggle("hidden", !isAdmin || currentRole !== "municipal");
     if (isAdmin) loadAdminReports().catch((error) => { $("#admin-error").textContent = error.message; });
+    $("#database-link").href = `/admin/database?park=${encodeURIComponent(parkId)}`;
   });
   $("#login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -223,6 +231,7 @@
       $("#admin-password").value = "";
       await loadAdminReports();
       $("#database-link").classList.toggle("hidden", currentRole !== "municipal");
+      $("#database-link").href = `/admin/database?park=${encodeURIComponent(parkId)}`;
     } catch (error) {
       $("#admin-error").textContent = error.message || "ログインできませんでした。";
     } finally { button.disabled = false; }
@@ -242,7 +251,12 @@
 
   renderLegend();
   refresh();
-  const params = new URLSearchParams(window.location.search);
+  parkSelect.addEventListener("change", () => {
+    const nextParams = new URLSearchParams(window.location.search);
+    nextParams.set("park", parkSelect.value);
+    nextParams.delete("lat"); nextParams.delete("lng");
+    window.location.search = nextParams.toString();
+  });
   const qrLat = Number(params.get("lat"));
   const qrLng = Number(params.get("lng"));
   if (params.has("lat") && params.has("lng") && Number.isFinite(qrLat) && Number.isFinite(qrLng) && Math.abs(qrLat) <= 90 && Math.abs(qrLng) <= 180) {

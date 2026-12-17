@@ -2,6 +2,12 @@
 .database-shell { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
 .database-header { display: flex; justify-content: space-between; align-items: end; gap: 18px; padding: 8px 0 22px; }
 .database-header h1 { font-size: 28px; }
+#db-park-select { min-width: 240px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; }
+.add-park { margin-top: 10px; color: #047857; font-size: 13px; }
+.add-park form { display: grid; gap: 8px; max-width: 500px; margin-top: 10px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; }
+.add-park label { color: #64748b; font-size: 11px; }
+.add-park input { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+.park-coordinates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .back-link { display: inline-block; margin-bottom: 16px; color: #047857; font-size: 13px; text-decoration: none; }
 .db-intro { margin: 6px 0 0; color: #64748b; font-size: 14px; }
 .db-actions { display: flex; flex-wrap: wrap; gap: 8px; }

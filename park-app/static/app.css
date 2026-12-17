@@ -14,6 +14,8 @@ h2 { margin: 0; font-size: 20px; }
 .report-count { flex: none; padding: 5px 10px; border-radius: 30px; background: #0f172a; color: white; font-size: 12px; font-weight: 600; }
 .description { margin: 7px 0 0; color: #475569; font-size: 13px; line-height: 1.55; }
 .safety-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 10px; line-height: 1.45; }
+.park-selector-label { display: block; margin-top: 10px; color: #64748b; font-size: 11px; font-weight: 600; }
+.park-selector { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; color: #0f172a; font-size: 13px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 0; padding: 0; list-style: none; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 20px; background: #f1f5f9; color: #334155; font-size: 11px; }
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; }

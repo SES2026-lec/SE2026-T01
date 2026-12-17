@@ -10,13 +10,15 @@
 </head>
 <body>
   <main class="app-shell">
-    <div id="map" aria-label="八王子市周辺の地図"></div>
+    <div id="map" aria-label="公園の地図"></div>
     <header class="top-card">
       <div class="title-row">
-        <div><p class="eyebrow">八王子市周辺</p><h1>公園の危険情報</h1></div>
+        <div><p class="eyebrow">公園を選択</p><h1>公園の危険情報</h1></div>
         <span class="report-count"><span id="report-count">0</span>件</span>
       </div>
       <p class="description">地図をタップして危険情報を投稿できます。確認済みの情報を共有しています。</p>
+      <label class="park-selector-label" for="park-select">対象の公園</label>
+      <select id="park-select" class="park-selector">{% for park in parks %}<option value="{{ park.id }}" data-lat="{{ park.lat }}" data-lng="{{ park.lng }}" data-zoom="{{ park.zoom }}">{{ park.name }}（{{ park.city }}）</option>{% endfor %}</select>
       <ul class="legend" id="legend"></ul>
       <div class="toolbar">
         <button id="notices-button" class="pill pill-green" type="button">お知らせ</button>
