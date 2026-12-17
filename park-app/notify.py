@@ -3,8 +3,8 @@ import re
 
 import requests
 
-# Node-REDの受け口。環境に合わせて環境変数で変えられる
-NODE_RED_URL = os.environ.get("NODE_RED_URL", "http://localhost:1880/notify")
+# Node-REDの受け口の初期値。環境変数 NODE_RED_URL（.env.local など）で変えられる
+DEFAULT_NODE_RED_URL = "http://localhost:1880/notify"
 
 VALID_TYPES = {"approved", "rejected", "improved", "new_danger"}
 
@@ -49,9 +49,9 @@ def notify(type_, park, message, emails):
 
     # 2. 送信（3秒でタイムアウト、リダイレクトは追わない）
     try:
-        res = requests.post(
-            NODE_RED_URL, json=data, timeout=3, allow_redirects=False
-        )
+        # 送るたびに環境変数を読む（app.py が .env.local を読み込んだ後でも反映されるように）
+        url = os.environ.get("NODE_RED_URL", DEFAULT_NODE_RED_URL)
+        res = requests.post(url, json=data, timeout=3, allow_redirects=False)
     except (requests.RequestException, TypeError, ValueError) as e:
         # 通知に失敗しても、アプリ本体の処理は止めない
         print(f"[notify] 送信に失敗しました: {e}")

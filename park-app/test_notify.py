@@ -101,3 +101,12 @@ def test_emails_are_cleaned(mock_post, emails, expected):
     mock_post.return_value = make_response(200)
     assert notify("approved", "中央公園", "テスト", emails) is True
     assert mock_post.call_args.kwargs["json"]["emails"] == expected
+
+
+
+@patch("notify.requests.post")
+def test_url_is_read_from_env_at_call_time(mock_post, monkeypatch):
+    mock_post.return_value = make_response(200)
+    monkeypatch.setenv("NODE_RED_URL", "http://example.test:1880/notify")
+    assert notify("approved", "中央公園", "テスト", TO) is True
+    assert mock_post.call_args.args[0] == "http://example.test:1880/notify"
