@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e2d">
+  <title>ログイン | 公園の危険情報</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; color: #0f172a; background: radial-gradient(circle at 15% 10%, #d9efc0 0, transparent 30%), #eef4ee; font-family: "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+    .card { display: grid; width: min(920px, 100%); min-height: 570px; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 30px; background: white; box-shadow: 0 28px 90px -32px #18392747; }
+    .welcome { display: flex; flex-direction: column; justify-content: space-between; padding: 48px; color: white; background: #173e2d; }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: .15em; }
+    .welcome h1 { font-size: 34px; line-height: 1.5; }
+    .welcome p { color: #d1fae5; line-height: 1.9; }
+    .form-side { display: grid; place-items: center; padding: 44px; }
+    .form { width: min(360px, 100%); }
+    .eyebrow { color: #047857; font-size: 13px; font-weight: 700; }
+    h2 { margin: 8px 0; font-size: 30px; }
+    .hint { color: #64748b; font-size: 14px; line-height: 1.8; }
+    label { display: block; margin: 20px 0 7px; font-size: 13px; font-weight: 700; color: #334155; }
+    input { width: 100%; padding: 13px 14px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font: inherit; }
+    input:focus { outline: 3px solid #05966922; border-color: #047857; }
+    button { width: 100%; margin-top: 22px; padding: 14px; border: 0; border-radius: 12px; color: white; background: #1d563a; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .switch { margin-top: 18px; text-align: center; font-size: 13px; color: #64748b; }
+    .switch button { width: auto; margin: 0; padding: 0; color: #047857; background: none; text-decoration: underline; }
+    .message { min-height: 20px; color: #b91c1c; font-size: 13px; line-height: 1.6; }
+    a { color: #047857; }
+    .back { display: block; margin-top: 24px; text-align: center; text-decoration: none; color: #64748b; font-size: 13px; }
+    @media (max-width: 650px) { body { padding: 14px; } .card { min-height: 0; grid-template-columns: 1fr; border-radius: 22px; } .welcome { min-height: 155px; padding: 22px 24px; } .welcome h1 { margin: 12px 0 0; font-size: 22px; } .welcome p { display: none; } .form-side { padding: 30px 24px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <aside class="welcome"><div class="brand">🌿 PARK WATCH</div><div><h1>安心して遊べる場所を、<br>みんなの手で。</h1><p>アカウントでログインすると、公園の危険情報を投稿し、お知らせを受け取れます。</p></div><small>八王子市周辺の公園情報</small></aside>
+    <section class="form-side"><div class="form">
+      <p class="eyebrow" id="eyebrow">おかえりなさい</p><h2 id="heading">ログイン</h2><p class="hint" id="hint">登録したメールアドレスとパスワードを入力してください。</p>
+      <form id="auth-form">
+        <label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        <label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required minlength="12" maxlength="256" placeholder="12文字以上">
+        <p class="message" id="message" role="alert"></p><button id="submit" type="submit">ログインする</button>
+      </form>
+      <p class="switch"><span id="switch-copy">アカウントをお持ちでない方</span> <button type="button" id="switch">新規登録</button></p>
+      <a class="back" href="/">← 公園マップに戻る</a>
+    </div></section>
+  </main>
+  <script>
+    const form = document.querySelector("#auth-form");
+    const message = document.querySelector("#message");
+    const submit = document.querySelector("#submit");
+    let registering = false;
+    document.querySelector("#switch").addEventListener("click", () => {
+      registering = !registering;
+      document.querySelector("#eyebrow").textContent = registering ? "はじめまして" : "おかえりなさい";
+      document.querySelector("#heading").textContent = registering ? "アカウント登録" : "ログイン";
+      document.querySelector("#hint").textContent = registering ? "メールアドレスと12文字以上のパスワードを登録してください。" : "登録したメールアドレスとパスワードを入力してください。";
+      document.querySelector("#password").autocomplete = registering ? "new-password" : "current-password";
+      submit.textContent = registering ? "登録してログイン" : "ログインする";
+      document.querySelector("#switch-copy").textContent = registering ? "すでに登録済みの方" : "アカウントをお持ちでない方";
+      document.querySelector("#switch").textContent = registering ? "ログイン" : "新規登録";
+      message.textContent = "";
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault(); submit.disabled = true; message.textContent = "";
+      try {
+        const response = await fetch(registering ? "/api/auth/register" : "/api/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: document.querySelector("#email").value, password: document.querySelector("#password").value }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "処理に失敗しました。");
+        window.location.assign("/");
+      } catch (error) { message.textContent = error.message || "処理に失敗しました。"; }
+      finally { submit.disabled = false; }
+    });
+  </script>
+</body>
+</html>

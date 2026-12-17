@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import sqlite3
+import hashlib
 import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -75,6 +76,12 @@ def init_db() -> None:
     db = connect_db()
     try:
         db.executescript("""
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS reports (
                 id TEXT PRIMARY KEY,
                 lat REAL NOT NULL,
@@ -159,6 +166,76 @@ def admin_required() -> bool:
 def index():
     parks = get_db().execute("SELECT * FROM parks ORDER BY name").fetchall()
     return render_template("index.html", parks=[dict(row) for row in parks])
+
+
+@app.get("/login")
+def login_page():
+    return render_template("login.html")
+
+
+@app.post("/api/auth/register")
+def register_user():
+    body = request.get_json(silent=True) or {}
+    email = body.get("email", "")
+    password = body.get("password", "")
+    if not isinstance(email, str) or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 254:
+        return jsonify(error="有効なメールアドレスを入力してください。"), 400
+    email = email.strip().lower()
+    if not isinstance(password, str) or len(password) < 12 or len(password) > 256:
+        return jsonify(error="パスワードは12文字以上で入力してください。"), 400
+    salt = os.urandom(16)
+    password_hash = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=16384, r=8, p=1).hex()
+    user_id = str(uuid.uuid4())
+    try:
+        with get_db() as db:
+            db.execute("INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
+                       (user_id, email, f"scrypt${salt.hex()}${password_hash}", utc_now()))
+    except sqlite3.IntegrityError:
+        return jsonify(error="このメールアドレスはすでに登録されています。"), 409
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user_id
+    session["user_email"] = email
+    return jsonify(ok=True, email=email), 201
+
+
+@app.post("/api/auth/login")
+def user_login():
+    body = request.get_json(silent=True) or {}
+    email = body.get("email", "")
+    password = body.get("password", "")
+    if not isinstance(email, str) or not isinstance(password, str):
+        return jsonify(error="メールアドレスまたはパスワードを確認してください。"), 401
+    row = get_db().execute("SELECT id, email, password_hash FROM users WHERE email = ? COLLATE NOCASE", (email.strip(),)).fetchone()
+    valid = False
+    if row:
+        try:
+            algorithm, salt_hex, stored_hex = row["password_hash"].split("$", 2)
+            candidate = hashlib.scrypt(password.encode("utf-8"), salt=bytes.fromhex(salt_hex), n=16384, r=8, p=1).hex()
+            valid = algorithm == "scrypt" and hmac.compare_digest(candidate, stored_hex)
+        except (ValueError, TypeError):
+            valid = False
+    if not valid:
+        return jsonify(error="メールアドレスまたはパスワードを確認してください。"), 401
+    session.clear()
+    session.permanent = True
+    session["user_id"] = row["id"]
+    session["user_email"] = row["email"]
+    return jsonify(ok=True, email=row["email"])
+
+
+@app.get("/api/auth/session")
+def user_session():
+    if not session.get("user_id"):
+        return jsonify(authenticated=False)
+    return jsonify(authenticated=True, email=session.get("user_email"), userId=session.get("user_id"))
+
+
+@app.delete("/api/auth/session")
+def user_logout():
+    session.pop("user_id", None)
+    session.pop("user_email", None)
+    return jsonify(ok=True)
 
 
 @app.get("/admin/database")
@@ -332,6 +409,8 @@ def create_report():
 
     now = utc_now()
     report_id = str(uuid.uuid4())
+    if session.get("user_id"):
+        author_id = session["user_id"]
     priority = {"hornet": "high", "suspicious": "high", "equipment": "medium", "other": "low"}[danger_type]
     with get_db() as db:
         db.execute(
@@ -506,3 +585,4 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "5000")), debug=False)
+

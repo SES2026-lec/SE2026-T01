@@ -34,6 +34,20 @@
   const markers = L.layerGroup().addTo(map);
   const $ = (selector) => document.querySelector(selector);
 
+  fetch("/api/auth/session", { cache: "no-store" }).then((response) => response.json()).then((account) => {
+    if (!account.authenticated) return;
+    authorId = account.userId;
+    const link = $("#account-link");
+    link.textContent = `${account.email} · ログアウト`;
+    link.href = "#";
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      await fetch("/api/auth/session", { method: "DELETE" });
+      window.location.reload();
+    });
+    refresh();
+  }).catch(() => {});
+
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char]);

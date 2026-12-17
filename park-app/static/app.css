@@ -21,6 +21,7 @@ h2 { margin: 0; font-size: 20px; }
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
 .toolbar { display: flex; gap: 7px; margin-top: 12px; }
 .pill { border: 0; border-radius: 22px; padding: 7px 12px; background: #f1f5f9; color: #334155; font-size: 12px; }
+.toolbar a.pill { display: inline-block; max-width: 100%; overflow: hidden; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .pill-green { background: #ecfdf5; color: #065f46; font-weight: 600; }
 .floating-panel { position: absolute; z-index: 600; top: 250px; left: 14px; width: min(355px, calc(100vw - 28px)); max-height: 55dvh; overflow-y: auto; padding: 15px; border-radius: 18px; background: white; box-shadow: 0 12px 36px rgb(15 23 42 / 20%); }
 .panel-heading { align-items: center; margin-bottom: 14px; }
